@@ -8,7 +8,7 @@ Tout tourne sur ton PC, dans ton navigateur. Aucune IA n'est appelée par l'appl
 
 ![Le tableau de bord de video-maker](docs/img/tableau-de-bord.jpg)
 
-Page de présentation : https://franckniat.github.io/video-maker/
+Page de présentation : https://vm.franckniat.me
 
 ---
 
