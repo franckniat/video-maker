@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+/* Thème « papier » : rappelle le décor des vidéos de l'usine. */
+@theme inline {
+  --color-background: var(--fond);
+  --color-foreground: var(--encre);
+  --color-card: var(--carte);
+  --color-card-foreground: var(--encre);
+  --color-muted: var(--sourd);
+  --color-muted-foreground: var(--sourd-texte);
+  --color-border: var(--bord);
+  --color-input: var(--bord-fort);
+  --color-ring: var(--orange);
+  --color-primary: var(--orange);
+  --color-primary-foreground: #fff;
+  --color-secondary: var(--encre);
+  --color-secondary-foreground: var(--fond);
+  --color-destructive: #d0342c;
+  --color-sidebar: var(--barre);
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", "Consolas", monospace;
+}
+
+:root {
+  --fond: #f6f1e7;
+  --carte: #fffdf8;
+  --encre: #1f1a14;
+  --sourd: #eee6d6;
+  --sourd-texte: #6f6556;
+  --bord: #e3d9c6;
+  --bord-fort: #d3c6ad;
+  --orange: #e8730f;
+  --barre: #1f1a14;
+}
+
+html,
+body {
+  background: var(--fond);
+  color: var(--encre);
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.papier {
+  background-image: radial-gradient(circle at 1px 1px, rgba(31, 26, 20, 0.06) 1px, transparent 0);
+  background-size: 18px 18px;
+}
+
+/* CodeMirror : coloration de la syntaxe des scripts */
+.cm-editor {
+  height: 100%;
+  font-size: 14px;
+  background: var(--carte);
+}
+.cm-editor.cm-focused {
+  outline: none;
+}
+.cm-scroller {
+  font-family: var(--font-mono);
+  line-height: 1.65;
+}
+.cm-gutters {
+  background: #f8f3ea !important;
+  border-right: 1px solid var(--bord) !important;
+  color: #a39783 !important;
+}
+.cm-activeLine {
+  background: rgba(232, 115, 15, 0.06) !important;
+}
+.cm-activeLineGutter {
+  background: rgba(232, 115, 15, 0.12) !important;
+}
+.tok-entete { color: #7c6a4f; }
+.tok-entete-cle { color: #8a4b0f; font-weight: 600; }
+.tok-separateur { color: #b3a58c; font-weight: 700; }
+.tok-bloc { color: #fff; background: #2f6f8f; border-radius: 4px; padding: 0 3px; font-weight: 600; }
+.tok-bloc-arg { color: #1f4f66; }
+.tok-nom { color: #b8520a; font-weight: 700; }
+.tok-pose { color: #7a5ab8; font-style: italic; }
+.tok-texte { color: var(--encre); }
+.tok-nombre { color: #0f7a55; background: rgba(15, 122, 85, 0.08); border-radius: 3px; }
+.tok-commentaire { color: #a39783; font-style: italic; }
+.tok-image { color: #0f6b8f; text-decoration: underline dotted; }

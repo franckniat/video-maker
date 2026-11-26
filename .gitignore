@@ -1,0 +1,24 @@
+# modules et constructions
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+npm-debug.log*
+
+# réglages et données propres à chaque PC
+video-maker.config.json
+.donnees/
+
+# SECRETS : clés API et voix (ne jamais publier)
+.env
+.env.*
+atelier/cles.txt
+
+# fichiers fabriqués par le moteur
+atelier/usine/.cache/
+atelier/usine/public/rendu/
+atelier/exports/*
+!atelier/exports/.gitkeep
+atelier/voix/
+atelier/usine/public/projets/

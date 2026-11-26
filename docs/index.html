@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>video-maker : des vidéos explicatives pour tes applis, sans montage</title>
+<meta name="description" content="video-maker transforme un script texte de 20 lignes en vidéo explicative animée (personnages, voix ElevenLabs, captures, sous-titres) en 3 formats. Gratuit, open source, sur ton PC.">
+<meta property="og:title" content="video-maker : des vidéos explicatives pour tes applis, sans montage">
+<meta property="og:description" content="Un script texte → une vidéo animée en 3 formats (TikTok, Instagram, YouTube). Open source, sur ton PC.">
+<meta property="og:image" content="img/tableau-de-bord.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23e8730f'/%3E%3Cpath d='M38 30v40l34-20z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+@font-face { font-family: "Bricolage"; src: url("fonts/bricolage-grotesque-latin-800-normal.woff2") format("woff2"); font-weight: 800; font-display: swap; }
+@font-face { font-family: "Bricolage"; src: url("fonts/bricolage-grotesque-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Caveat"; src: url("fonts/caveat-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+:root {
+  --fond: #f6f1e7; --papier: #fffdf8; --encre: #1f1a14; --sourd: #6f6556; --bord: #e3d9c6;
+  --orange: #e8730f; --orange-pale: #fbe3cc; --vert: #1f6f5c; --jaune: #f2b33d;
+  --ombre: 6px 6px 0 var(--encre);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; overflow-x: clip; background: var(--fond); color: var(--encre); font: 17px/1.6 system-ui, "Segoe UI", Roboto, sans-serif; }
+body::before { content: ""; position: fixed; inset: 0; pointer-events: none; opacity: .35;
+  background-image: repeating-linear-gradient(0deg, transparent 0 31px, #e6dcc8 31px 32px); z-index: -1; }
+a { color: inherit; }
+h1, h2, h3 { font-family: "Bricolage", system-ui, sans-serif; line-height: 1.05; margin: 0; letter-spacing: -.01em; }
+.conteneur { width: min(1120px, 100% - 40px); margin-inline: auto; }
+.main { font-family: "Caveat", cursive; font-weight: 700; }
+
+/* barre */
+header.barre { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--fond) 88%, transparent); backdrop-filter: blur(8px); border-bottom: 2px solid var(--encre); }
+header.barre .conteneur { display: flex; align-items: center; gap: 24px; height: 64px; }
+.marque { display: flex; align-items: center; gap: 10px; font-family: "Bricolage"; font-weight: 800; font-size: 20px; text-decoration: none; }
+.marque i { width: 32px; height: 32px; border-radius: 9px; background: var(--orange); display: grid; place-items: center; border: 2px solid var(--encre); }
+.marque i::after { content: ""; border-left: 11px solid #fff; border-top: 7px solid transparent; border-bottom: 7px solid transparent; margin-left: 3px; }
+nav.liens { margin-left: auto; display: flex; gap: 22px; font-weight: 600; font-size: 15px; }
+nav.liens a { text-decoration: none; }
+nav.liens a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.bouton { display: inline-flex; align-items: center; gap: 8px; padding: 13px 22px; border: 2px solid var(--encre); border-radius: 12px; font-weight: 700; text-decoration: none; background: var(--papier); box-shadow: 4px 4px 0 var(--encre); transition: transform .12s, box-shadow .12s; }
+.bouton:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--encre); }
+.bouton.plein { background: var(--orange); color: #fff; }
+.bouton.petit { padding: 8px 14px; font-size: 14px; box-shadow: 3px 3px 0 var(--encre); }
+
+/* hero */
+.hero { padding: 72px 0 40px; display: grid; grid-template-columns: 1.05fr 1fr; gap: 48px; align-items: center; }
+.etiquette { display: inline-block; background: var(--encre); color: var(--fond); padding: 6px 14px; border-radius: 8px; font-family: "Bricolage"; font-weight: 700; font-size: 15px; transform: rotate(-2deg); margin-bottom: 22px; }
+.hero h1 { font-size: clamp(40px, 6vw, 70px); font-weight: 800; }
+.hero h1 em { font-style: normal; background: linear-gradient(transparent 58%, var(--jaune) 58% 92%, transparent 92%); }
+.hero p.chapo { font-size: 20px; color: #3b342b; margin: 22px 0 30px; max-width: 34em; }
+.hero .actions { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.hero .note { margin-top: 26px; font-size: 26px; color: var(--vert); transform: rotate(-1.5deg); }
+.pellicule { position: relative; height: 560px; }
+.pellicule img { position: absolute; width: 230px; height: auto; border: 3px solid var(--encre); border-radius: 18px; box-shadow: var(--ombre); background: var(--papier); }
+.pellicule img:nth-child(1) { left: 0; top: 40px; transform: rotate(-6deg); }
+.pellicule img:nth-child(2) { left: 31%; top: 0; transform: rotate(2deg); z-index: 2; }
+.pellicule img:nth-child(3) { right: 0; top: 70px; transform: rotate(7deg); }
+.pellicule .bulle { position: absolute; z-index: 3; background: var(--papier); border: 2px solid var(--encre); border-radius: 14px; padding: 8px 14px; box-shadow: 3px 3px 0 var(--encre); font-size: 24px; }
+.pellicule .b1 { left: -10px; bottom: 40px; transform: rotate(-4deg); }
+.pellicule .b2 { right: 10px; bottom: 10px; transform: rotate(3deg); }
+
+/* sections */
+section.bloc { padding: 70px 0; }
+.titre-section { display: flex; flex-direction: column; gap: 10px; margin-bottom: 38px; }
+.titre-section h2 { font-size: clamp(32px, 4vw, 46px); font-weight: 800; }
+.titre-section p { margin: 0; color: var(--sourd); font-size: 18px; max-width: 46em; }
+.carte { background: var(--papier); border: 2px solid var(--encre); border-radius: 18px; box-shadow: var(--ombre); }
+
+/* étapes */
+.etapes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; counter-reset: e; }
+.etape { padding: 26px; position: relative; }
+.etape::before { counter-increment: e; content: counter(e); position: absolute; top: -18px; left: 22px; width: 38px; height: 38px; border-radius: 50%; background: var(--orange); color: #fff; border: 2px solid var(--encre); display: grid; place-items: center; font-family: "Bricolage"; font-weight: 800; }
+.etape h3 { font-size: 22px; margin: 8px 0 10px; }
+.etape p { margin: 0 0 14px; color: #3b342b; }
+pre.code { margin: 0; background: var(--encre); color: #f6f1e7; border-radius: 12px; padding: 14px 16px; font: 13px/1.55 ui-monospace, "Cascadia Code", Consolas, monospace; overflow-x: auto; white-space: pre; }
+pre.code .c { color: #f2b33d; } pre.code .n { color: #8fd3be; } pre.code .g { color: #b8ab95; }
+
+/* formats */
+.formats { display: grid; grid-template-columns: 1fr 1.2fr; gap: 40px; align-items: center; }
+.formats ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+.formats li { display: flex; gap: 14px; align-items: center; font-weight: 600; }
+.formats li b { display: inline-grid; place-items: center; background: var(--orange-pale); border: 2px solid var(--encre); border-radius: 8px; padding: 4px 10px; font-family: "Bricolage"; min-width: 64px; }
+.bande { display: flex; gap: 12px; overflow-x: auto; padding: 8px 4px 16px; }
+.bande img { width: 150px; height: auto; flex: none; border: 2px solid var(--encre); border-radius: 12px; }
+
+/* fonctionnalités */
+.grille { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.fonc { padding: 22px; box-shadow: 4px 4px 0 var(--encre); }
+.fonc h3 { font-size: 19px; margin-bottom: 8px; }
+.fonc p { margin: 0; color: #3b342b; font-size: 15.5px; }
+.fonc .pastille { display: inline-block; font-size: 22px; margin-bottom: 6px; }
+
+/* galerie */
+.galerie { display: grid; grid-template-columns: repeat(2, 1fr); gap: 26px; }
+.galerie figure { margin: 0; }
+.galerie img { width: 100%; display: block; border: 2px solid var(--encre); border-radius: 14px; box-shadow: var(--ombre); background: var(--papier); }
+.galerie figcaption { margin-top: 12px; font-size: 24px; }
+
+/* installation */
+.install { display: grid; grid-template-columns: 280px 1fr; gap: 36px; align-items: start; }
+.prerequis { padding: 22px; position: sticky; top: 90px; }
+.prerequis h3 { font-size: 19px; margin-bottom: 12px; }
+.prerequis ul { margin: 0; padding-left: 18px; display: grid; gap: 8px; font-size: 15.5px; }
+ol.pas { list-style: none; counter-reset: p; padding: 0; margin: 0; display: grid; gap: 18px; }
+ol.pas > li { counter-increment: p; padding: 22px 24px 22px 76px; position: relative; }
+ol.pas > li::before { content: counter(p); position: absolute; left: 22px; top: 20px; width: 36px; height: 36px; border-radius: 10px; background: var(--encre); color: var(--fond); display: grid; place-items: center; font-family: "Bricolage"; font-weight: 800; }
+ol.pas h3 { font-size: 20px; margin-bottom: 8px; }
+ol.pas p, ol.pas ul { margin: 6px 0; color: #3b342b; }
+ol.pas ul { padding-left: 18px; }
+kbd, code { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: .9em; background: var(--orange-pale); border: 1px solid #e9c9a6; border-radius: 6px; padding: 1px 6px; }
+.astuce { margin-top: 10px; font-size: 15px; background: #eef6f2; border-left: 4px solid var(--vert); padding: 10px 14px; border-radius: 8px; }
+
+/* coûts + faq */
+.deux { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+.deux .carte { padding: 26px; }
+.deux h3 { font-size: 22px; margin-bottom: 14px; }
+.deux ul { margin: 0; padding-left: 18px; display: grid; gap: 10px; }
+details { border-top: 2px dashed var(--bord); padding: 12px 0; }
+details:first-of-type { border-top: 0; }
+summary { cursor: pointer; font-weight: 700; }
+details p { margin: 8px 0 0; color: #3b342b; }
+
+/* appel final */
+.final { text-align: center; padding: 56px 28px; background: var(--orange); color: #fff; }
+.final h2 { font-size: clamp(30px, 4vw, 44px); }
+.final p { font-size: 19px; margin: 14px auto 26px; max-width: 34em; }
+.final .bouton { color: var(--encre); }
+footer { padding: 36px 0 50px; color: var(--sourd); font-size: 15px; }
+footer .conteneur { display: flex; flex-wrap: wrap; gap: 12px 28px; justify-content: space-between; }
+
+@media (max-width: 900px) {
+  nav.liens { display: none; }
+  .hero { grid-template-columns: 1fr; padding-top: 44px; }
+  .pellicule { height: 430px; }
+  .pellicule img { width: 165px; }
+  .pellicule { margin-inline: 14px; }
+  .pellicule .b1 { left: 0; }
+  .etapes, .grille, .galerie, .deux, .formats, .install { grid-template-columns: minmax(0, 1fr); }
+  code { overflow-wrap: anywhere; }
+  .prerequis { position: static; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .bouton { transition: none; } }
+</style>
+</head>
+<body>
+
+<header class="barre">
+  <div class="conteneur">
+    <a class="marque" href="#"><i></i>video-maker</a>
+    <nav class="liens">
+      <a href="#comment">Comment ça marche</a>
+      <a href="#fonctionnalites">Fonctionnalités</a>
+      <a href="#installer">Installer</a>
+      <a href="#questions">Questions</a>
+    </nav>
+    <a class="bouton petit" href="https://github.com/franckniat/video-maker">GitHub</a>
+  </div>
+</header>
+
+<main>
+  <div class="conteneur hero">
+    <div>
+      <span class="etiquette">Open source · sur ton PC</span>
+      <h1>Des vidéos explicatives pour tes applis, <em>sans monter une seule image</em>.</h1>
+      <p class="chapo">Tu écris un script de vingt lignes. video-maker dessine le décor, fait parler deux personnages avec de vraies voix, glisse tes captures dans un téléphone, anime les chiffres, ajoute sous-titres et musique… et sort ta vidéo en 3 formats.</p>
+      <div class="actions">
+        <a class="bouton plein" href="#installer">Installer sur mon PC →</a>
+        <a class="bouton" href="https://github.com/franckniat/video-maker">Voir le code</a>
+      </div>
+      <p class="note main">TikTok, Reels, statuts WhatsApp, YouTube : une seule fois le travail.</p>
+    </div>
+    <div class="pellicule" aria-label="Images tirées d'une vidéo d'exemple">
+      <img src="exemple/p01.jpg" alt="Un calcul animé : 10 000 F × 12 membres = 120 000 F" width="594" height="1056">
+      <img src="exemple/p00.jpg" alt="Deux personnages dessinés discutent sur un fond papier" width="594" height="1056">
+      <img src="exemple/p02.jpg" alt="Un téléphone affiche la liste des membres qui ont payé" width="594" height="1056">
+      <span class="bulle main b1">« Qui a payé ? »</span>
+      <span class="bulle main b2">fait en 20 lignes ✍️</span>
+    </div>
+  </div>
+
+  <section class="bloc" id="comment">
+    <div class="conteneur">
+      <div class="titre-section">
+        <h2>Comment ça marche</h2>
+        <p>Pas de logiciel de montage, pas de timeline. Un fichier texte, trois clics.</p>
+      </div>
+      <div class="etapes">
+        <div class="carte etape">
+          <h3>Écris le script</h3>
+          <p>Des répliques et des visuels, ligne par ligne. Ou demande-le à Claude ou ChatGPT : video-maker prépare le prompt.</p>
+<pre class="code"><span class="g">[calcul]</span> 10 000 F × 12 = 120 000 F
+<span class="n">Franck</span> <span class="g">(explique)</span>: Douze membres
+qui cotisent dix mille francs…
+<span class="n">Awa</span> <span class="g">(surpris)</span>: Une seule erreur,
+et c'est la bagarre !</pre>
+        </div>
+        <div class="carte etape">
+          <h3>Regarde l'aperçu gratuit</h3>
+          <p>Une image par plan, en quelques secondes, sans voix et sans dépenser un seul crédit. Corrige, relance, jusqu'à ce que ce soit bon.</p>
+          <img src="exemple/p03.jpg" alt="Aperçu d'un plan : une notification de rappel" style="width:120px;border:2px solid var(--encre);border-radius:10px;transform:rotate(-3deg)">
+        </div>
+        <div class="carte etape">
+          <h3>Fabrique la vidéo</h3>
+          <p>Voix ElevenLabs (avec l'émotion de chaque réplique), musique, effets, sous-titres, puis le rendu en 9:16, 1:1 et 16:9, avec la miniature et le texte du post.</p>
+          <p class="main" style="font-size:24px;color:var(--vert);margin:0">→ prête à publier</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bloc" style="padding-top:20px">
+    <div class="conteneur formats">
+      <div>
+        <div class="titre-section" style="margin-bottom:24px">
+          <h2>Un script, trois formats</h2>
+          <p>La mise en page s'adapte toute seule à chaque format.</p>
+        </div>
+        <ul>
+          <li><b>9:16</b> TikTok, Reels, Shorts, statuts WhatsApp</li>
+          <li><b>1:1</b> Instagram, LinkedIn, Facebook</li>
+          <li><b>16:9</b> YouTube, X, ton site</li>
+        </ul>
+      </div>
+      <div class="bande" aria-label="Les plans d'une vidéo d'exemple">
+        <img src="exemple/p00.jpg" alt="Plan 1 : la question de départ">
+        <img src="exemple/p01.jpg" alt="Plan 2 : le calcul">
+        <img src="exemple/p02.jpg" alt="Plan 3 : l'écran de l'appli">
+        <img src="exemple/p03.jpg" alt="Plan 4 : la notification">
+        <img src="exemple/p04.jpg" alt="Plan 5 : le logo et le lien">
+      </div>
+    </div>
+  </section>
+
+  <section class="bloc" id="fonctionnalites">
+    <div class="conteneur">
+      <div class="titre-section">
+        <h2>Tout le processus, dans ton navigateur</h2>
+        <p>video-maker est une appli web locale : elle ne tourne que sur ton PC et lance le moteur vidéo pour toi.</p>
+      </div>
+      <div class="grille">
+        <div class="carte fonc"><span class="pastille">🎭</span><h3>8 personnages dessinés</h3><p>Qui parlent, pointent, sourient, s'étonnent. Peau, coiffure, vêtements, lunettes : tout se modifie.</p></div>
+        <div class="carte fonc"><span class="pastille">🗣️</span><h3>De vraies voix</h3><p>ElevenLabs, ta propre voix clonée, ou tes enregistrements. Les répliques déjà générées restent en cache, gratuites.</p></div>
+        <div class="carte fonc"><span class="pastille">📱</span><h3>15 blocs visuels</h3><p>Téléphone avec tes captures, écran d'ordinateur avec zoom, calcul, jauge, comparaison, carte, notification, citation…</p></div>
+        <div class="carte fonc"><span class="pastille">✍️</span><h3>Éditeur de script</h3><p>Coloration, vérification en direct, insertion des blocs par formulaire, durée et coût estimés avant de payer.</p></div>
+        <div class="carte fonc"><span class="pastille">🤖</span><h3>Scripts avec une IA</h3><p>Prompt complet prêt à coller dans Claude ou ChatGPT, puis import automatique et vérifié des scripts reçus.</p></div>
+        <div class="carte fonc"><span class="pastille">🎨</span><h3>Aux couleurs de ton appli</h3><p>Logo, couleurs, hashtags, musique et contexte par appli. Plusieurs applis dans le même atelier.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bloc" style="padding-top:10px">
+    <div class="conteneur">
+      <div class="galerie">
+        <figure><img src="img/editeur.jpg" alt="L'éditeur de script avec la vérification en direct"><figcaption class="main">L'éditeur : le script vérifié en direct</figcaption></figure>
+        <figure><img src="img/apercu.jpg" alt="L'aperçu gratuit : une image par plan"><figcaption class="main">L'aperçu gratuit, plan par plan</figcaption></figure>
+        <figure><img src="img/appli.jpg" alt="La fiche d'une appli : couleurs, logo, hashtags"><figcaption class="main">La fiche de ton appli</figcaption></figure>
+        <figure><img src="img/prompts.jpg" alt="Les prompts prêts à coller dans Claude"><figcaption class="main">Des scripts écrits avec une IA, sans API</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="bloc" id="installer">
+    <div class="conteneur">
+      <div class="titre-section">
+        <h2>Installer video-maker sur ton PC</h2>
+        <p>Compte 15 minutes la première fois. Ensuite, un double-clic suffit pour le lancer.</p>
+      </div>
+      <div class="install">
+        <aside class="carte prerequis">
+          <h3>Il te faut</h3>
+          <ul>
+            <li>Windows 10 ou 11 (macOS / Linux : voir le README)</li>
+            <li>8 Go de mémoire conseillés, 2 Go d'espace libre</li>
+            <li><a href="https://nodejs.org">Node.js</a> LTS (version 20 ou plus)</li>
+            <li>Une connexion internet</li>
+            <li>Un compte <a href="https://elevenlabs.io">ElevenLabs</a> pour les voix (abonnement payant pour les voix de la bibliothèque)</li>
+          </ul>
+        </aside>
+        <ol class="pas">
+          <li class="carte">
+            <h3>Installe Node.js</h3>
+            <p>Sur <a href="https://nodejs.org">nodejs.org</a>, télécharge la version <b>LTS</b> et installe-la avec les options par défaut.</p>
+            <p>Pour vérifier : touche Windows, tape <code>cmd</code>, Entrée, puis <code>node -v</code>. Tu dois voir <code>v20</code> ou plus.</p>
+          </li>
+          <li class="carte">
+            <h3>Télécharge video-maker</h3>
+            <p>Sur <a href="https://github.com/franckniat/video-maker">la page GitHub</a> : bouton vert <b>Code</b> → <b>Download ZIP</b>. Clic droit sur le ZIP → <b>Extraire tout…</b> dans un dossier simple, par exemple <code>C:\video-maker</code>.</p>
+            <p>Avec Git : <code>git clone https://github.com/franckniat/video-maker.git C:\video-maker</code></p>
+            <p class="astuce">Évite les dossiers OneDrive ou Google Drive : l'installation y est lente et le rendu peut échouer.</p>
+          </li>
+          <li class="carte">
+            <h3>Double-clique sur <code>Installer.bat</code></h3>
+            <p>Il télécharge les modules de l'appli et du moteur vidéo, construit l'appli et crée ton fichier de clés. Attends le message <b>« Installation terminée »</b> (3 à 8 minutes).</p>
+          </li>
+          <li class="carte">
+            <h3>Double-clique sur <code>Lancer video-maker.bat</code></h3>
+            <p>Une fenêtre noire s'ouvre (laisse-la ouverte), puis ton navigateur s'ouvre sur <code>http://127.0.0.1:3210</code>.</p>
+            <p class="astuce">Crée un raccourci sur le Bureau : clic droit → Envoyer vers → Bureau.</p>
+          </li>
+          <li class="carte">
+            <h3>Branche ElevenLabs</h3>
+            <p>Sur elevenlabs.io : <b>Developers → API Keys → Create API Key</b>, avec la permission <b>Text to Speech</b>. Dans video-maker : <b>Réglages</b>, colle la clé, <b>Enregistrer</b>, puis <b>Tester la connexion</b>.</p>
+            <p>Dans <b>Personnages</b>, tu peux changer la voix de chacun, ou mettre ta propre voix clonée.</p>
+          </li>
+          <li class="carte">
+            <h3>Fabrique ta première vidéo</h3>
+            <p>Une appli d'exemple (<i>Ma Tontine</i>) et deux scripts t'attendent dans <b>Scripts → À faire</b> :</p>
+            <ul>
+              <li><b>Aperçu gratuit</b> → Préparer l'aperçu ;</li>
+              <li><b>Voix</b> → Générer, puis écoute chaque réplique ;</li>
+              <li><b>Rendu</b> → coche les formats → Lancer le rendu ;</li>
+              <li><b>Exports</b> → ta vidéo, sa miniature et le texte du post.</li>
+            </ul>
+            <p>Ensuite : <b>Applis → Nouvelle appli</b> pour ajouter la tienne (logo, couleurs, captures, fonctionnalités).</p>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="bloc" id="questions">
+    <div class="conteneur deux">
+      <div class="carte">
+        <h3>Combien ça coûte ?</h3>
+        <ul>
+          <li><b>video-maker</b> : gratuit, open source (licence MIT).</li>
+          <li><b>Voix ElevenLabs</b> : une vidéo de 60 s ≈ 900 caractères. Seules les répliques nouvelles ou modifiées sont facturées. L'appli affiche le coût avant chaque génération.</li>
+          <li><b>Rendu, musique, effets</b> : gratuits, fabriqués sur ton PC.</li>
+          <li><b>Remotion</b>, le moteur de rendu, a sa propre licence : gratuite pour un particulier ou une entreprise de 3 personnes au plus. Au-delà : <a href="https://www.remotion.dev/docs/license">licence entreprise Remotion</a>.</li>
+        </ul>
+      </div>
+      <div class="carte">
+        <h3>Questions fréquentes</h3>
+        <details><summary>Faut-il savoir coder ou monter des vidéos ?</summary><p>Non. Tu écris des phrases et tu choisis des visuels dans un formulaire. Le moteur fait tout le reste.</p></details>
+        <details><summary>Mes clés et mes vidéos partent-elles quelque part ?</summary><p>Non. Tout reste sur ton PC. Seul le texte des répliques est envoyé à ElevenLabs pour fabriquer les voix.</p></details>
+        <details><summary>Je peux utiliser ma propre voix ?</summary><p>Oui : clone ta voix sur ElevenLabs et colle son identifiant dans le personnage. Tu peux aussi utiliser tes propres enregistrements audio.</p></details>
+        <details><summary>Ça marche sans ElevenLabs ?</summary><p>Pour les aperçus et des vidéos sans voix, oui. Une option Gemini (Google) existe aussi pour des essais, gratuite mais très limitée.</p></details>
+        <details><summary>Et sur Mac ou Linux ?</summary><p>Oui, avec quelques commandes dans un terminal : elles sont dans le README du dépôt.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="bloc" style="padding-top:20px">
+    <div class="conteneur">
+      <div class="carte final">
+        <h2>Ta prochaine vidéo tient en vingt lignes.</h2>
+        <p>Télécharge video-maker, lance l'exemple, puis remplace-le par ton appli.</p>
+        <a class="bouton" href="https://github.com/franckniat/video-maker">Télécharger sur GitHub →</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="conteneur">
+    <span>Créé à Douala par <a href="https://franckniat.me">Franck Niat</a>, pour promouvoir ses applis, puis partagé.</span>
+    <span>Licence MIT · <a href="https://github.com/franckniat/video-maker">Code source</a> · <a href="https://github.com/franckniat/video-maker/issues">Signaler un problème</a></span>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,24 @@
+# Clés et voix de l'atelier (lu automatiquement, comme un fichier .env).
+# Installer.bat copie ce modèle en « cles.txt ». Remplis cles.txt, jamais ce modèle.
+# NE PARTAGE JAMAIS cles.txt et ne le mets pas sur GitHub (il est déjà ignoré par .gitignore).
+
+# Clé API ElevenLabs : elevenlabs.io → Developers → API Keys (permission « Text to Speech »)
+ELEVENLABS_API_KEY=
+ELEVENLABS_MODELE=eleven_v4
+
+# Voix de chaque personnage (Voice ID ElevenLabs : Voices → … → Copy voice ID).
+# Ces voix viennent de la Voice Library (accents d'Afrique de l'Ouest) : il faut un abonnement payant
+# ElevenLabs pour les utiliser via l'API. Avec un compte gratuit, mets plutôt des voix « par défaut »
+# de ton compte, ou ta propre voix clonée.
+VOIX_FRANCK=M4ZqLOXSFqxSkn9RDxFO
+VOIX_AWA=Vza9yt3uSx3RXnRx6YfI
+VOIX_MANUEL=8R6pzcy1HIr4WcoApmzw
+VOIX_KIMORA=cYITNPiqwVi5OklXGv3H
+VOIX_ABDEL=kRnE5e47lbU8Zg2MPQPm
+VOIX_LEANDRA=Ix5oBMHpatfp3naMIpLk
+VOIX_JUNIOR=
+VOIX_GRACE=
+
+# Facultatif : voix Google Gemini (gratuite mais limitée, sans accent africain)
+# MOTEUR_VOIX=gemini
+# GEMINI_API_KEY=

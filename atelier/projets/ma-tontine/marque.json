@@ -1,0 +1,19 @@
+{
+  "nom": "Ma Tontine",
+  "url": "ma-tontine.exemple",
+  "accent": "#1F6F5C",
+  "accent2": "#F2B33D",
+  "encre": "#1B1A17",
+  "papier": "#F4EFE3",
+  "papierMotif": "#D8CEB8",
+  "logo": "logo.svg",
+  "stores": {
+    "appstore": false,
+    "playstore": false
+  },
+  "mrz": "P<EXEMPLE<<MA<TONTINE<<COTISER<ENSEMBLE<<<<<<<\nAPPLI<FICTIVE<POUR<ESSAYER<VIDEO<MAKER<<<<<<<<",
+  "hashtags": ["#Tontine", "#Epargne", "#Afrique"],
+  "hashtags_en": ["#Tontine", "#Savings", "#Africa"],
+  "musique": "calme",
+  "contexte": "Ma Tontine est une appli FICTIVE, livrée comme exemple avec video-maker. Elle aide le responsable d'une tontine à suivre son groupe : liste des membres, montant de la cotisation, ordre des bénéficiaires (à qui le tour), qui a payé et qui est en retard, rappel de cotisation envoyé sur WhatsApp la veille, historique des tours. Remplace ce texte par les vraies fonctionnalités de TON appli."
+}

@@ -1,0 +1,38 @@
+{
+  "name": "usine-videos",
+  "version": "1.0.0",
+  "description": "Usine à vidéos explicatives (script texte → vidéo)",
+  "scripts": {
+    "studio": "remotion studio src/index.ts --public-dir=public",
+    "apercu": "node outils/video.mjs --sans-rendu --hors-ligne",
+    "voix": "node outils/video.mjs --sans-rendu",
+    "video": "node outils/video.mjs",
+    "lot": "node outils/lot.mjs",
+    "verifier": "node outils/verifier.mjs"
+  },
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@remotion/bundler": "4.0.538",
+    "@remotion/cli": "4.0.538",
+    "@remotion/fonts": "4.0.538",
+    "@remotion/media": "4.0.538",
+    "@remotion/media-utils": "4.0.538",
+    "@remotion/renderer": "4.0.538",
+    "@remotion/transitions": "4.0.538",
+    "d3-geo": "^3.1.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "4.0.538",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2"
+  },
+  "devDependencies": {
+    "@types/d3-geo": "^3.1.1",
+    "@types/react": "^19.3.0",
+    "@types/topojson-client": "^3.1.5",
+    "typescript": "^5.9.3"
+  },
+  "private": true,
+  "type": "module"
+}
